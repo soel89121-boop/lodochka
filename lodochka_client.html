@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Массаж у Марии в Лодочке</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Client theme — warm beige */
+  --cream:#faf6f0; --cream2:#f3ede3; --cream3:#ede4d6; --sand:#d9cab5;
+  --gold:#b8935a; --gold2:#d4a96a; --gold-light:#f0d9b5;
+  --brown:#6b4c30; --brown2:#8a6545;
+  --text:#2c1f0e; --text2:#7a6050; --text3:#a89080;
+  --green:#4a7c5f; --green-light:#e8f2ec;
+  --white:#ffffff;
+  --shadow:0 4px 24px rgba(107,76,48,.10);
+  --radius:18px; --radius-sm:11px;
+
+  /* Admin theme — dark */
+  --abg:#0f1117; --abg2:#171b24; --abg3:#1e2330;
+  --aborder:rgba(255,255,255,.07);
+  --atext:#e8edf5; --atext2:#8a95a8; --atext3:#4a5568;
+  --agold:#d4a96a; --agold2:#f0c97a; --agold-dim:rgba(212,169,106,.15);
+  --ared:#f87171; --ared-dim:rgba(248,113,113,.12);
+  --agreen:#3ecf8e; --agreen-dim:rgba(62,207,142,.12);
+  --ablue:#60a5fa; --ablue-dim:rgba(96,165,250,.12);
+  --apurple:#a78bfa; --apurple-dim:rgba(167,139,250,.12);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;font-family:'Nunito',sans-serif;}
+
+/* ═══════════════════════════════
+   LOGIN SCREEN
+═══════════════════════════════ */
+#login-screen{
+  position:fixed;inset:0;background:var(--abg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:32px;z-index:9000;
+}
+.login-boat{font-size:52px;margin-bottom:10px;animation:float 3s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+.login-name{
+  font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;
+  color:var(--agold);text-align:center;line-height:1.2;margin-bottom:4px;
+}
+.login-sub{font-size:11px;color:var(--atext3);letter-spacing:2px;text-transform:uppercase;margin-bottom:36px;}
+.login-card{
+  width:100%;max-width:300px;background:var(--abg2);
+  border:1px solid var(--aborder);border-radius:20px;padding:24px;text-align:center;
+}
+.login-title{font-size:15px;font-weight:700;color:var(--atext);margin-bottom:4px;}
+.login-hint{font-size:12px;color:var(--atext2);margin-bottom:22px;}
+.pin-dots{display:flex;justify-content:center;gap:10px;margin-bottom:24px;}
+.pin-dot{width:13px;height:13px;border-radius:50%;border:2px solid var(--atext3);transition:all .2s;}
+.pin-dot.filled{background:var(--agold);border-color:var(--agold);}
+.pin-dot.error{background:var(--ared);border-color:var(--ared);animation:shake .35s;}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.pin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.pin-btn{
+  aspect-ratio:1;background:var(--abg3);border:1px solid var(--aborder);
+  border-radius:var(--radius-sm);font-size:20px;font-weight:700;
+  color:var(--atext);cursor:pointer;transition:all .15s;
+  display:flex;align-items:center;justify-content:center;font-family:'Nunito',sans-serif;
+}
+.pin-btn:active{background:var(--agold-dim);border-color:var(--agold);color:var(--agold);transform:scale(.94);}
+.login-skip{font-size:12px;color:var(--atext3);margin-top:16px;cursor:pointer;text-decoration:underline;}
+.login-skip:active{color:var(--agold);}
+
+/* ═══════════════════════════════
+   CLIENT APP
+═══════════════════════════════ */
+#client-app{
+  height:100vh;display:none;flex-direction:column;overflow:hidden;
+  background:var(--cream);color:var(--text);
+}
+
+/* client header */
+.c-header{
+  background:var(--cream);padding:14px 18px 10px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--cream3);flex-shrink:0;
+}
+.c-logo{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;color:var(--brown);line-height:1.1;}
+.c-logo small{display:block;font-size:9px;letter-spacing:2px;color:var(--text3);text-transform:uppercase;font-weight:400;font-style:normal;}
+.c-header-right{display:flex;align-items:center;gap:8px;}
+.c-admin-btn{
+  background:var(--abg2);border:1px solid var(--aborder);border-radius:8px;
+  padding:6px 10px;font-size:11px;font-weight:700;color:var(--agold);cursor:pointer;
+  font-family:'Nunito',sans-serif;
+}
+
+/* client pages */
+.c-pages{flex:1;overflow:hidden;position:relative;}
+.c-page{
+  position:absolute;inset:0;overflow-y:auto;padding-bottom:88px;
+  opacity:0;pointer-events:none;transform:translateY(10px);
+  transition:opacity .25s,transform .25s;
+}
+.c-page::-webkit-scrollbar{display:none;}
+.c-page.active{opacity:1;pointer-events:all;transform:translateY(0);}
+
+/* client nav */
+.c-nav{
+  background:var(--white);border-top:1px solid var(--cream3);
+  display:flex;flex-shrink:0;
+  padding:6px 0 max(6px,env(safe-area-inset-bottom));
+}
+.c-nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:6px 2px;cursor:pointer;background:none;border:none;
+}
+.c-nav-icon{font-size:19px;transition:transform .2s;}
+.c-nav-label{font-size:9px;font-weight:700;color:var(--text3);letter-spacing:.3px;transition:color .2s;}
+.c-nav-item.active .c-nav-label{color:var(--gold);}
+.c-nav-item.active .c-nav-icon{transform:scale(1.15);}
+
+/* ── HOME ── */
+.c-hero{
+  background:linear-gradient(150deg,var(--brown) 0%,#3a2008 100%);
+  padding:24px 20px 20px;position:relative;overflow:hidden;
+}
+.c-hero::before{
+  content:'🛶';position:absolute;right:-10px;bottom:-16px;
+  font-size:90px;opacity:.12;transform:rotate(-15deg);
+}
+.c-hero-title{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;color:var(--gold-light);line-height:1.2;position:relative;z-index:1;}
+.c-hero-title em{color:var(--gold2);font-style:italic;}
+.c-hero-sub{font-size:13px;color:rgba(240,217,181,.65);margin-top:6px;position:relative;z-index:1;}
+.c-hero-badge{
+  display:inline-flex;align-items:center;gap:6px;margin-top:12px;
+  background:rgba(255,255,255,.08);border-radius:20px;padding:5px 12px;
+  font-size:12px;color:var(--gold-light);font-weight:600;position:relative;z-index:1;
+}
+
+.c-quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 16px;}
+.c-qcard{
+  background:var(--white);border:1px solid var(--cream3);border-radius:var(--radius);
+  padding:16px 14px;cursor:pointer;transition:transform .15s;
+  position:relative;overflow:hidden;
+}
+.c-qcard:active{transform:scale(.97);}
+.c-qcard.gold-card{background:linear-gradient(135deg,var(--gold),var(--brown));border-color:transparent;}
+.c-qcard .qc-icon{font-size:24px;display:block;margin-bottom:8px;}
+.c-qcard .qc-name{font-size:13px;font-weight:700;color:var(--brown);}
+.c-qcard.gold-card .qc-name{color:#fff8e8;}
+.c-qcard .qc-sub{font-size:11px;color:var(--text3);margin-top:2px;}
+.c-qcard.gold-card .qc-sub{color:rgba(255,248,232,.7);}
+
+/* ── SERVICES ── */
+.svc-card{
+  background:var(--white);border:1px solid var(--cream3);border-radius:var(--radius);
+  margin:0 16px 12px;overflow:hidden;
+}
+.svc-top{padding:16px 16px 12px;display:flex;gap:12px;align-items:flex-start;}
+.svc-emoji{
+  width:46px;height:46px;background:var(--cream2);border-radius:12px;
+  display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;
+}
+.svc-name{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;color:var(--brown);}
+.svc-desc{font-size:12px;color:var(--text3);margin-top:3px;line-height:1.4;}
+.svc-prices{display:flex;gap:8px;padding:0 16px 12px;flex-wrap:wrap;}
+.price-tag{background:var(--cream2);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:600;color:var(--brown2);}
+.price-tag span{color:var(--gold);}
+.svc-btn{
+  margin:0 16px 14px;background:var(--brown);color:var(--gold-light);
+  border:none;border-radius:10px;padding:11px;width:calc(100% - 32px);
+  font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;cursor:pointer;
+  transition:opacity .2s;
+}
+.svc-btn:active{opacity:.85;}
+
+/* ── BOOKING ── */
+.b-wrap{padding:0 16px;}
+.step-dots{display:flex;align-items:center;justify-content:center;gap:6px;padding:14px 0 18px;}
+.s-dot{width:7px;height:7px;border-radius:50%;background:var(--cream3);transition:all .3s;}
+.s-dot.done{background:var(--gold);}
+.s-dot.active{width:22px;border-radius:4px;background:var(--brown);}
+.step-blk{display:none;}
+.step-blk.active{display:block;}
+.step-title{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;color:var(--brown);margin-bottom:14px;}
+.choice-list{display:flex;flex-direction:column;gap:9px;}
+.ch-item{
+  background:var(--white);border:2px solid var(--cream3);border-radius:var(--radius-sm);
+  padding:13px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .15s;
+}
+.ch-item.sel,.ch-item:hover{border-color:var(--gold);background:#fdf9f3;}
+.ch-icon{font-size:20px;}
+.ch-info{flex:1;}
+.ch-name{font-size:14px;font-weight:600;color:var(--brown);}
+.ch-price{font-size:12px;color:var(--gold);font-weight:600;margin-top:2px;}
+.ch-check{
+  width:20px;height:20px;border-radius:50%;border:2px solid var(--cream3);
+  transition:all .2s;display:flex;align-items:center;justify-content:center;font-size:11px;
+}
+.ch-item.sel .ch-check{background:var(--gold);border-color:var(--gold);color:#fff;}
+.ch-item.sel .ch-check::after{content:'✓';}
+
+/* calendar */
+.cal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.cal-nav-btn{
+  width:34px;height:34px;border-radius:9px;border:1px solid var(--cream3);
+  background:var(--white);cursor:pointer;font-size:16px;color:var(--brown);
+  display:flex;align-items:center;justify-content:center;
+}
+.cal-nav-btn:active{background:var(--cream2);}
+.cal-month-lbl{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;color:var(--brown);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:14px;}
+.cal-dn{text-align:center;font-size:10px;font-weight:700;color:var(--text3);padding:3px 0;}
+.cal-d{
+  aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:500;cursor:pointer;color:var(--text);border:2px solid transparent;transition:all .15s;
+}
+.cal-d:hover{background:var(--cream2);}
+.cal-d.today{border-color:var(--gold2);color:var(--gold);font-weight:700;}
+.cal-d.sel{background:var(--brown);color:var(--gold-light);border-color:var(--brown);}
+.cal-d.past{color:var(--cream3);cursor:default;}
+.cal-d.past:hover{background:none;}
+.time-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:14px;}
+.t-slot{
+  background:var(--white);border:2px solid var(--cream3);border-radius:9px;
+  padding:9px 3px;text-align:center;font-size:12px;font-weight:600;color:var(--brown2);
+  cursor:pointer;transition:all .15s;
+}
+.t-slot:hover{border-color:var(--gold2);}
+.t-slot.sel{background:var(--brown);border-color:var(--brown);color:var(--gold-light);}
+.t-slot.busy{color:var(--text3);background:var(--cream2);cursor:default;font-size:11px;}
+.confirm-card{
+  background:var(--white);border:1px solid var(--cream3);border-radius:var(--radius);
+  padding:18px;margin-bottom:14px;
+}
+.c-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--cream3);font-size:13px;}
+.c-row:last-child{border-bottom:none;}
+.c-row .cr-l{color:var(--text3);}
+.c-row .cr-v{font-weight:700;color:var(--brown);}
+.c-row .cr-p{font-weight:700;color:var(--gold);font-size:15px;}
+.inp{
+  width:100%;background:var(--white);border:2px solid var(--cream3);border-radius:var(--radius-sm);
+  padding:12px 14px;font-family:'Nunito',sans-serif;font-size:14px;color:var(--text);
+  outline:none;transition:border-color .2s;margin-bottom:10px;
+}
+.inp:focus{border-color:var(--gold);}
+.inp::placeholder{color:var(--text3);}
+.inp-lbl{font-size:11px;font-weight:700;color:var(--text3);margin-bottom:5px;display:block;letter-spacing:.4px;text-transform:uppercase;}
+.btn-main{
+  width:100%;background:linear-gradient(135deg,var(--brown),#3a1e08);
+  color:var(--gold-light);border:none;border-radius:var(--radius-sm);
+  padding:14px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:700;
+  cursor:pointer;transition:opacity .2s;margin-bottom:9px;letter-spacing:.3px;
+}
+.btn-main:active{opacity:.88;}
+.btn-main:disabled{opacity:.45;pointer-events:none;}
+.btn-sec{
+  width:100%;background:transparent;color:var(--brown2);
+  border:2px solid var(--cream3);border-radius:var(--radius-sm);
+  padding:12px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:600;
+  cursor:pointer;margin-bottom:9px;
+}
+.btn-sec:active{background:var(--cream2);}
+.success-wrap{
+  display:none;flex-direction:column;align-items:center;
+  padding:36px 20px;text-align:center;
+}
+.success-wrap.show{display:flex;}
+.suc-icon{
+  width:76px;height:76px;background:var(--green-light);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:34px;
+  margin-bottom:18px;animation:pop .4s cubic-bezier(.175,.885,.32,1.275);
+}
+@keyframes pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.suc-title{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;color:var(--brown);margin-bottom:8px;}
+.suc-text{font-size:13px;color:var(--text3);line-height:1.6;margin-bottom:24px;}
+
+/* ── CERT ── */
+.cert-wrap{padding:0 16px;}
+.amt-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:12px;}
+.amt-btn{
+  background:var(--white);border:2px solid var(--cream3);border-radius:var(--radius-sm);
+  padding:12px 6px;text-align:center;cursor:pointer;transition:all .15s;font-family:'Nunito',sans-serif;
+}
+.amt-btn.sel{border-color:var(--gold);background:#fdf9f3;}
+.amt-btn .ab-amt{font-size:14px;font-weight:700;color:var(--brown);}
+.amt-btn .ab-lbl{font-size:10px;color:var(--text3);margin-top:2px;}
+.cert-card-preview{
+  background:linear-gradient(135deg,#2c1f0e 0%,#5a3d20 100%);
+  border-radius:var(--radius);padding:24px 20px;margin:14px 0;position:relative;overflow:hidden;
+}
+.cert-card-preview::before{
+  content:'🛶';position:absolute;right:-10px;bottom:-14px;
+  font-size:80px;opacity:.12;transform:rotate(-15deg);
+}
+.ccp-top{font-size:9px;letter-spacing:3px;color:rgba(240,217,181,.5);text-transform:uppercase;margin-bottom:6px;}
+.ccp-name{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--gold2);}
+.ccp-div{height:1px;background:rgba(184,147,90,.3);margin:12px 0;}
+.ccp-amt{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:600;color:var(--gold-light);line-height:1;}
+.ccp-row{display:flex;justify-content:space-between;margin-top:14px;}
+.ccp-item .ccp-lbl{font-size:9px;color:rgba(240,217,181,.45);letter-spacing:1px;text-transform:uppercase;}
+.ccp-item .ccp-val{font-size:12px;color:rgba(240,217,181,.85);font-weight:600;margin-top:2px;}
+.ccp-code{
+  margin-top:14px;background:rgba(184,147,90,.13);border:1px dashed rgba(184,147,90,.4);
+  border-radius:9px;padding:9px;text-align:center;
+  font-family:'Courier New',monospace;font-size:15px;letter-spacing:3px;
+  color:var(--gold2);font-weight:700;position:relative;z-index:1;
+}
+
+/* ── REVIEWS ── */
+.rating-box{
+  background:var(--white);border:1px solid var(--cream3);border-radius:var(--radius);
+  padding:18px;margin:0 16px 12px;display:flex;align-items:center;gap:14px;
+}
+.rating-num{font-family:'Cormorant Garamond',serif;font-size:44px;font-weight:600;color:var(--brown);line-height:1;}
+.rating-right{flex:1;}
+.r-stars{color:var(--gold2);font-size:16px;letter-spacing:1px;}
+.r-count{font-size:11px;color:var(--text3);margin-top:3px;}
+.r-bar{display:flex;align-items:center;gap:7px;margin-top:8px;}
+.rbar{flex:1;height:4px;background:var(--cream3);border-radius:2px;overflow:hidden;}
+.rbar-fill{height:100%;background:var(--gold2);border-radius:2px;}
+.rev-card{
+  background:var(--white);border:1px solid var(--cream3);border-radius:var(--radius);
+  padding:16px;margin:0 16px 10px;
+}
+.rev-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.rev-av{
+  width:40px;height:40px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:700;color:#fff;flex-shrink:0;
+}
+.rev-name{font-size:13px;font-weight:700;color:var(--brown);}
+.rev-svc{font-size:11px;color:var(--text3);margin-top:2px;}
+.rev-stars{color:var(--gold2);font-size:12px;}
+.rev-text{font-size:13px;color:var(--text2);line-height:1.6;}
+.rev-date{font-size:11px;color:var(--text3);margin-top:8px;}
+
+/* ── CONTACTS ── */
+.ct-wrap{padding:0 16px;}
+.map-box{
+  background:var(--cream2);border:1px solid var(--cream3);border-radius:var(--radius);
+  height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:6px;cursor:pointer;margin-bottom:12px;
+}
+.map-box:active{background:var(--cream3);}
+.ct-card{background:var(--white);border:1px solid var(--cream3);border-radius:var(--radius);margin-bottom:12px;}
+.ct-item{
+  display:flex;align-items:center;gap:12px;padding:12px 14px;
+  border-bottom:1px solid var(--cream3);cursor:pointer;
+}
+.ct-item:last-child{border-bottom:none;}
+.ct-item:active{opacity:.7;}
+.ct-ico{
+  width:38px;height:38px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;
+}
+.ct-ico.br{background:#f5ede3;}
+.ct-ico.gr{background:var(--green-light);}
+.ct-ico.gd{background:#fdf5e6;}
+.ct-lbl{font-size:10px;color:var(--text3);font-weight:700;letter-spacing:.5px;text-transform:uppercase;}
+.ct-val{font-size:14px;font-weight:600;color:var(--brown);margin-top:2px;}
+.hours-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.h-item{background:var(--white);border:1px solid var(--cream3);border-radius:var(--radius-sm);padding:12px;}
+.h-day{font-size:11px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.h-time{font-size:14px;font-weight:700;color:var(--brown);margin-top:4px;}
+
+.page-title{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:var(--brown);padding:18px 16px 4px;}
+.page-desc{font-size:12px;color:var(--text3);padding:0 16px 14px;line-height:1.5;}
+.spacer{height:16px;}
+
+/* ═══════════════════════════════
+   ADMIN APP
+═══════════════════════════════ */
+#admin-app{
+  height:100vh;display:none;flex-direction:column;overflow:hidden;
+  background:var(--abg);color:var(--atext);
+}
+.a-topbar{
+  background:var(--abg2);border-bottom:1px solid var(--aborder);
+  padding:13px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0;
+}
+.a-logo{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;color:var(--agold);flex:1;line-height:1.1;}
+.a-logo small{display:block;font-size:9px;color:var(--atext3);letter-spacing:1px;font-style:normal;font-weight:400;}
+.a-badge{
+  background:var(--agreen-dim);border:1px solid rgba(62,207,142,.25);
+  border-radius:20px;padding:4px 10px;font-size:10px;font-weight:700;color:var(--agreen);
+}
+.a-exit-btn{
+  width:30px;height:30px;border-radius:8px;background:var(--abg3);
+  border:1px solid var(--aborder);color:var(--atext2);font-size:14px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+}
+
+.a-pages{flex:1;overflow:hidden;position:relative;}
+.a-page{
+  position:absolute;inset:0;overflow-y:auto;padding-bottom:88px;
+  opacity:0;pointer-events:none;transform:translateY(10px);
+  transition:opacity .25s,transform .25s;
+}
+.a-page::-webkit-scrollbar{display:none;}
+.a-page.active{opacity:1;pointer-events:all;transform:translateY(0);}
+
+.a-nav{
+  background:var(--abg2);border-top:1px solid var(--aborder);
+  display:flex;flex-shrink:0;
+  padding:6px 0 max(6px,env(safe-area-inset-bottom));
+}
+.a-nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:5px 2px;cursor:pointer;background:none;border:none;
+}
+.a-nav-icon{font-size:16px;transition:transform .2s;}
+.a-nav-label{font-size:8px;font-weight:700;color:var(--atext3);letter-spacing:.3px;text-transform:uppercase;}
+.a-nav-item.active .a-nav-label{color:var(--agold);}
+.a-nav-item.active .a-nav-icon{transform:scale(1.18);}
+
+/* admin shared */
+.a-section{padding:14px 14px 6px;}
+.a-card{background:var(--abg2);border:1px solid var(--aborder);border-radius:16px;overflow:hidden;margin-bottom:12px;}
+.a-card-hdr{
+  padding:13px 14px;border-bottom:1px solid var(--aborder);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.a-card-title{font-size:13px;font-weight:700;color:var(--atext);letter-spacing:.2px;}
+.a-card-action{font-size:12px;color:var(--agold);cursor:pointer;font-weight:600;}
+.a-tag{
+  display:inline-flex;align-items:center;border-radius:20px;padding:3px 9px;
+  font-size:10px;font-weight:700;
+}
+.a-tag.green{background:var(--agreen-dim);color:var(--agreen);}
+.a-tag.red{background:var(--ared-dim);color:var(--ared);}
+.a-tag.gold{background:var(--agold-dim);color:var(--agold);}
+.a-tag.blue{background:var(--ablue-dim);color:var(--ablue);}
+.a-tag.purple{background:var(--apurple-dim);color:var(--apurple);}
+.a-row{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 14px;border-bottom:1px solid var(--aborder);
+}
+.a-row:last-child{border-bottom:none;}
+
+/* stat grid */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px;}
+.stat-card{
+  background:var(--abg2);border:1px solid var(--aborder);border-radius:14px;
+  padding:14px;position:relative;overflow:hidden;
+}
+.stat-card::after{
+  content:attr(data-icon);position:absolute;right:-4px;bottom:-8px;
+  font-size:42px;opacity:.07;line-height:1;
+}
+.stat-lbl{font-size:10px;color:var(--atext2);font-weight:700;letter-spacing:.5px;text-transform:uppercase;}
+.stat-val{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:var(--atext);margin:4px 0 2px;line-height:1;}
+.stat-delta{font-size:11px;font-weight:700;}
+.stat-delta.up{color:var(--agreen);}
+.stat-delta.dn{color:var(--ared);}
+
+/* chart */
+.chart-outer{padding:0 14px;}
+.chart-box{
+  background:var(--abg2);border:1px solid var(--aborder);border-radius:14px;
+  padding:14px;height:110px;display:flex;align-items:flex-end;gap:5px;overflow:hidden;
+}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.bar{
+  width:100%;border-radius:4px 4px 0 0;
+  background:linear-gradient(180deg,var(--agold) 0%,rgba(212,169,106,.35) 100%);
+  transition:height .7s cubic-bezier(.34,1.56,.64,1);cursor:pointer;position:relative;
+}
+.bar.hi{background:linear-gradient(180deg,var(--agold2),var(--agold));}
+.bar:hover::after{
+  content:attr(data-v);position:absolute;top:-20px;left:50%;transform:translateX(-50%);
+  background:var(--abg);border:1px solid var(--aborder);border-radius:5px;
+  padding:2px 5px;font-size:9px;color:var(--atext);white-space:nowrap;z-index:5;
+}
+.bar-lbl{font-size:8px;color:var(--atext3);font-weight:600;}
+
+/* calendar grid */
+.week-row{display:grid;grid-template-columns:50px repeat(7,1fr);gap:1px;background:var(--aborder);}
+.week-cell{background:var(--abg2);padding:6px 4px;font-size:10px;}
+.week-hdr{background:var(--abg3);font-weight:700;color:var(--atext2);text-align:center;padding:8px 4px;}
+.week-time{color:var(--atext3);text-align:right;padding-right:8px;font-size:10px;}
+.booking-slot{
+  background:var(--agold-dim);border-left:3px solid var(--agold);
+  border-radius:4px;padding:3px 5px;margin:1px;cursor:pointer;
+  transition:background .15s;
+}
+.booking-slot:active{background:rgba(212,169,106,.3);}
+.bs-name{font-size:10px;font-weight:700;color:var(--agold);}
+.bs-svc{font-size:9px;color:var(--atext2);}
+.booking-slot.done{background:var(--agreen-dim);border-color:var(--agreen);}
+.booking-slot.done .bs-name{color:var(--agreen);}
+
+/* finance */
+.fin-total{
+  background:linear-gradient(135deg,var(--abg2),var(--abg3));
+  border:1px solid var(--aborder);border-radius:16px;padding:20px;margin-bottom:12px;
+  position:relative;overflow:hidden;
+}
+.fin-total::after{content:'💰';position:absolute;right:12px;bottom:8px;font-size:48px;opacity:.07;}
+.fin-month{font-size:11px;color:var(--atext2);letter-spacing:1px;text-transform:uppercase;}
+.fin-amount{font-family:'Cormorant Garamond',serif;font-size:38px;font-weight:600;color:var(--agold);line-height:1;margin:6px 0 4px;}
+.fin-delta{font-size:12px;color:var(--agreen);font-weight:700;}
+.fin-row-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.fin-mini{
+  background:var(--abg2);border:1px solid var(--aborder);border-radius:14px;padding:14px;
+}
+.fm-lbl{font-size:10px;color:var(--atext2);font-weight:700;letter-spacing:.5px;text-transform:uppercase;}
+.fm-val{font-size:20px;font-weight:700;margin-top:4px;}
+.fm-val.green{color:var(--agreen);}
+.fm-val.red{color:var(--ared);}
+.expense-form{padding:14px;}
+.a-inp{
+  width:100%;background:var(--abg3);border:1px solid var(--aborder);border-radius:10px;
+  padding:11px 13px;font-family:'Nunito',sans-serif;font-size:14px;color:var(--atext);
+  outline:none;transition:border-color .2s;margin-bottom:10px;
+}
+.a-inp:focus{border-color:var(--agold);}
+.a-inp::placeholder{color:var(--atext3);}
+.a-inp-lbl{font-size:11px;font-weight:700;color:var(--atext2);margin-bottom:5px;display:block;letter-spacing:.4px;text-transform:uppercase;}
+.a-btn-gold{
+  width:100%;background:var(--agold);color:#1a0f00;border:none;border-radius:10px;
+  padding:12px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;cursor:pointer;
+  transition:opacity .15s;
+}
+.a-btn-gold:active{opacity:.85;}
+.a-btn-outline{
+  background:transparent;border:1px solid var(--aborder);color:var(--atext2);
+  border-radius:8px;padding:8px 14px;font-family:'Nunito',sans-serif;font-size:12px;
+  font-weight:700;cursor:pointer;transition:background .15s;
+}
+.a-btn-outline:active{background:var(--abg3);}
+.a-btn-red{
+  background:var(--ared-dim);border:1px solid rgba(248,113,113,.3);color:var(--ared);
+  border-radius:8px;padding:8px 14px;font-family:'Nunito',sans-serif;font-size:12px;
+  font-weight:700;cursor:pointer;
+}
+.a-btn-green{
+  background:var(--agreen-dim);border:1px solid rgba(62,207,142,.25);color:var(--agreen);
+  border-radius:8px;padding:8px 14px;font-family:'Nunito',sans-serif;font-size:12px;
+  font-weight:700;cursor:pointer;
+}
+
+/* clients */
+.client-card{
+  background:var(--abg2);border:1px solid var(--aborder);border-radius:14px;
+  padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer;
+}
+.client-card:active{background:var(--abg3);}
+.client-av{
+  width:44px;height:44px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+  font-weight:700;color:#fff;flex-shrink:0;
+}
+.client-info{flex:1;}
+.client-name{font-size:14px;font-weight:700;color:var(--atext);}
+.client-meta{font-size:11px;color:var(--atext2);margin-top:2px;}
+.client-stat{text-align:right;}
+.client-visits{font-size:14px;font-weight:700;color:var(--agold);}
+.client-spend{font-size:11px;color:var(--atext2);}
+
+/* cert admin */
+.cert-admin-card{
+  background:var(--abg2);border:1px solid var(--aborder);border-radius:14px;
+  padding:14px;margin-bottom:10px;
+}
+.ca-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.ca-code{font-family:'Courier New',monospace;font-size:13px;font-weight:700;color:var(--agold);letter-spacing:2px;}
+.ca-row{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;}
+.ca-row .car-l{color:var(--atext2);}
+.ca-row .car-v{color:var(--atext);font-weight:600;}
+
+/* settings */
+.svc-setting{
+  background:var(--abg2);border:1px solid var(--aborder);border-radius:14px;margin-bottom:10px;overflow:hidden;
+}
+.ss-hdr{
+  padding:13px 14px;display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid var(--aborder);
+}
+.ss-emoji{
+  width:36px;height:36px;background:var(--abg3);border-radius:9px;
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+}
+.ss-name{font-size:14px;font-weight:700;color:var(--atext);flex:1;}
+.ss-toggle{
+  width:44px;height:24px;border-radius:12px;border:none;cursor:pointer;
+  position:relative;transition:background .3s;
+}
+.ss-toggle.on{background:var(--agreen);}
+.ss-toggle.off{background:var(--abg3);}
+.ss-toggle::after{
+  content:'';position:absolute;width:18px;height:18px;border-radius:50%;
+  background:white;top:3px;transition:left .3s;
+}
+.ss-toggle.on::after{left:23px;}
+.ss-toggle.off::after{left:3px;}
+.ss-body{padding:12px 14px;}
+.ss-price-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.ss-price-lbl{font-size:12px;color:var(--atext2);font-weight:600;width:80px;}
+.ss-price-inp{
+  flex:1;background:var(--abg3);border:1px solid var(--aborder);border-radius:8px;
+  padding:8px 10px;font-family:'Nunito',sans-serif;font-size:13px;color:var(--atext);
+  outline:none;transition:border-color .2s;
+}
+.ss-price-inp:focus{border-color:var(--agold);}
+
+.toggle-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:13px 14px;border-bottom:1px solid var(--aborder);
+}
+.toggle-row:last-child{border-bottom:none;}
+.tr-info{}
+.tr-name{font-size:13px;font-weight:600;color:var(--atext);}
+.tr-sub{font-size:11px;color:var(--atext2);margin-top:2px;}
+
+.a-spacer{height:14px;}
+.a-section-title{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;color:var(--atext);padding:14px 14px 8px;}
+.a-section-sub{font-size:12px;color:var(--atext2);padding:0 14px 10px;}
+</style>
+</head>
+<body>
+
+<!-- ═══════ LOGIN ═══════ -->
+<div id="login-screen">
+  <div class="login-boat">🛶</div>
+  <div class="login-name">Массаж у Марии<br>в Лодочке</div>
+  <div class="login-sub">Панель управления</div>
+  <div class="login-card">
+    <div class="login-title">Введите PIN-код</div>
+    <div class="login-hint">для входа в админ-панель</div>
+    <div class="pin-dots">
+      <div class="pin-dot" id="pd0"></div>
+      <div class="pin-dot" id="pd1"></div>
+      <div class="pin-dot" id="pd2"></div>
+      <div class="pin-dot" id="pd3"></div>
+    </div>
+    <div class="pin-grid">
+      <button class="pin-btn" onclick="pinPress('1')">1</button>
+      <button class="pin-btn" onclick="pinPress('2')">2</button>
+      <button class="pin-btn" onclick="pinPress('3')">3</button>
+      <button class="pin-btn" onclick="pinPress('4')">4</button>
+      <button class="pin-btn" onclick="pinPress('5')">5</button>
+      <button class="pin-btn" onclick="pinPress('6')">6</button>
+      <button class="pin-btn" onclick="pinPress('7')">7</button>
+      <button class="pin-btn" onclick="pinPress('8')">8</button>
+      <button class="pin-btn" onclick="pinPress('9')">9</button>
+      <button class="pin-btn" onclick="pinPress('')" style="font-size:13px;color:var(--atext3)">⚓</button>
+      <button class="pin-btn" onclick="pinPress('0')">0</button>
+      <button class="pin-btn del" onclick="pinDel()">⌫</button>
+    </div>
+    <div class="login-skip" onclick="goClient()">Войти как клиент →</div>
+  </div>
+</div>
+
+<!-- ═══════ CLIENT APP ═══════ -->
+<div id="client-app">
+  <div class="c-header">
+    <div>
+      <div class="c-logo">Массаж у Марии 🛶<small>в Лодочке</small></div>
+    </div>
+    <div class="c-header-right">
+      
+    </div>
+  </div>
+
+  <div class="c-pages">
+    <!-- HOME -->
+    <div class="c-page active" id="cp-home">
+      <div class="c-hero">
+        <div class="c-hero-title">Твоё время<br><em>отдыхать</em></div>
+        <div class="c-hero-sub">Профессиональный массаж · г. Лодочное 🛶</div>
+        <div class="c-hero-badge">⭐ 4.9 · более 200 клиентов</div>
+      </div>
+      <div class="c-quick">
+        <div class="c-qcard gold-card" onclick="cGoPage('booking')"><span class="qc-icon">📅</span><div class="qc-name">Записаться</div><div class="qc-sub">Онлайн за 1 мин</div></div>
+        <div class="c-qcard" onclick="cGoPage('services')"><span class="qc-icon">🗒</span><div class="qc-name">Услуги</div><div class="qc-sub">Прайс-лист</div></div>
+        <div class="c-qcard" onclick="cGoPage('cert')"><span class="qc-icon">🎁</span><div class="qc-name">Сертификат</div><div class="qc-sub">В подарок</div></div>
+        <div class="c-qcard" onclick="cGoPage('contacts')"><span class="qc-icon">📍</span><div class="qc-name">Контакты</div><div class="qc-sub">Где мы</div></div>
+      </div>
+      <div style="margin:0 16px 16px;background:linear-gradient(135deg,#e8f2ec,#d4ece0);border:1px solid rgba(74,124,95,.2);border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;gap:12px;">
+        <div style="font-size:26px;">🛶</div>
+        <div><div style="font-size:13px;font-weight:700;color:var(--green);">Мария ждёт вас!</div><div style="font-size:12px;color:#6a9c7a;margin-top:2px;">Запись онлайн · Без очереди</div></div>
+      </div>
+      <div class="spacer"></div>
+    </div>
+
+    <!-- SERVICES -->
+    <div class="c-page" id="cp-services">
+      <div class="page-title">Услуги и цены</div>
+      <div class="page-desc">Выберите подходящий вид массажа</div>
+      <div class="svc-card">
+        <div class="svc-top"><div class="svc-emoji">💆</div><div><div class="svc-name">Классический</div><div class="svc-desc">Расслабляющий массаж тела. Снимает напряжение и дарит лёгкость.</div></div></div>
+        <div class="svc-prices"><div class="price-tag">60 мин — <span>4 500 ₽</span></div><div class="price-tag">90 мин — <span>6 000 ₽</span></div></div>
+        <button class="svc-btn" onclick="bookSvc('💆 Классический')">Записаться</button>
+      </div>
+      <div class="svc-card">
+        <div class="svc-top"><div class="svc-emoji">🏃</div><div><div class="svc-name">Спортивный</div><div class="svc-desc">Восстановление мышц, улучшение тонуса и гибкости.</div></div></div>
+        <div class="svc-prices"><div class="price-tag">60 мин — <span>5 000 ₽</span></div><div class="price-tag">90 мин — <span>7 000 ₽</span></div></div>
+        <button class="svc-btn" onclick="bookSvc('🏃 Спортивный')">Записаться</button>
+      </div>
+      <div class="svc-card">
+        <div class="svc-top"><div class="svc-emoji">🍊</div><div><div class="svc-name">Антицеллюлитный</div><div class="svc-desc">Улучшает рельеф кожи, выводит лишнюю жидкость.</div></div></div>
+        <div class="svc-prices"><div class="price-tag">60 мин — <span>5 500 ₽</span></div><div class="price-tag">Курс 10 — <span>45 000 ₽</span></div></div>
+        <button class="svc-btn" onclick="bookSvc('🍊 Антицеллюлитный')">Записаться</button>
+      </div>
+      <div class="spacer"></div>
+    </div>
+
+    <!-- BOOKING -->
+    <div class="c-page" id="cp-booking">
+      <div class="page-title">Запись на сеанс</div>
+      <div class="b-wrap">
+        <div class="step-dots" id="c-step-dots">
+          <div class="s-dot active" id="sd0"></div><div class="s-dot" id="sd1"></div>
+          <div class="s-dot" id="sd2"></div><div class="s-dot" id="sd3"></div><div class="s-dot" id="sd4"></div>
+        </div>
+        <!-- step 0 -->
+        <div class="step-blk active" id="sb0">
+          <div class="step-title">Услуга</div>
+          <div class="choice-list">
+            <div class="ch-item" onclick="cSelSvc(this,'💆 Классический',4500,6000)"><div class="ch-icon">💆</div><div class="ch-info"><div class="ch-name">Классический</div><div class="ch-price">от 4 500 ₽</div></div><div class="ch-check"></div></div>
+            <div class="ch-item" onclick="cSelSvc(this,'🏃 Спортивный',5000,7000)"><div class="ch-icon">🏃</div><div class="ch-info"><div class="ch-name">Спортивный</div><div class="ch-price">от 5 000 ₽</div></div><div class="ch-check"></div></div>
+            <div class="ch-item" onclick="cSelSvc(this,'🍊 Антицеллюлитный',5500,8000)"><div class="ch-icon">🍊</div><div class="ch-info"><div class="ch-name">Антицеллюлитный</div><div class="ch-price">от 5 500 ₽</div></div><div class="ch-check"></div></div>
+          </div><br>
+          <button class="btn-main" id="bsb0" disabled onclick="cNextStep(1)">Далее →</button>
+        </div>
+        <!-- step 1 -->
+        <div class="step-blk" id="sb1">
+          <div class="step-title">Длительность</div>
+          <div class="choice-list">
+            <div class="ch-item" onclick="cSelDur(this,'60 минут','p60')"><div class="ch-icon">⏱</div><div class="ch-info"><div class="ch-name">60 минут</div><div class="ch-price" id="lbl60">4 500 ₽</div></div><div class="ch-check"></div></div>
+            <div class="ch-item" onclick="cSelDur(this,'90 минут','p90')"><div class="ch-icon">⏳</div><div class="ch-info"><div class="ch-name">90 минут</div><div class="ch-price" id="lbl90">6 000 ₽</div></div><div class="ch-check"></div></div>
+          </div><br>
+          <button class="btn-main" id="bsb1" disabled onclick="cNextStep(2)">Далее →</button>
+          <button class="btn-sec" onclick="cNextStep(0)">← Назад</button>
+        </div>
+        <!-- step 2 calendar -->
+        <div class="step-blk" id="sb2">
+          <div class="step-title">Дата</div>
+          <div class="cal-hdr">
+            <button class="cal-nav-btn" onclick="chgMon(-1)">‹</button>
+            <div class="cal-month-lbl" id="cal-lbl"></div>
+            <button class="cal-nav-btn" onclick="chgMon(1)">›</button>
+          </div>
+          <div class="cal-grid" id="cal-g"></div>
+          <button class="btn-main" id="bsb2" disabled onclick="cNextStep(3)">Далее →</button>
+          <button class="btn-sec" onclick="cNextStep(1)">← Назад</button>
+        </div>
+        <!-- step 3 time -->
+        <div class="step-blk" id="sb3">
+          <div class="step-title">Время</div>
+          <div class="time-grid" id="time-g"></div>
+          <button class="btn-main" id="bsb3" disabled onclick="cNextStep(4)">Далее →</button>
+          <button class="btn-sec" onclick="cNextStep(2)">← Назад</button>
+        </div>
+        <!-- step 4 confirm -->
+        <div class="step-blk" id="sb4">
+          <div class="step-title">Подтверждение</div>
+          <div class="confirm-card">
+            <div class="c-row"><span class="cr-l">Услуга</span><span class="cr-v" id="cv-svc">—</span></div>
+            <div class="c-row"><span class="cr-l">Длительность</span><span class="cr-v" id="cv-dur">—</span></div>
+            <div class="c-row"><span class="cr-l">Дата</span><span class="cr-v" id="cv-date">—</span></div>
+            <div class="c-row"><span class="cr-l">Время</span><span class="cr-v" id="cv-time">—</span></div>
+            <div class="c-row"><span class="cr-l">Стоимость</span><span class="cr-p" id="cv-price">—</span></div>
+          </div>
+          <label class="inp-lbl">Ваше имя</label>
+          <input class="inp" id="b-name" placeholder="Введите имя" oninput="chkConfirm()">
+          <label class="inp-lbl">Телефон</label>
+          <input class="inp" id="b-phone" placeholder="+7 (___) ___-__-__" oninput="chkConfirm()">
+          <button class="btn-main" id="b-confirm" disabled onclick="submitBook()">✓ Записаться</button>
+          <button class="btn-sec" onclick="cNextStep(3)">← Назад</button>
+        </div>
+      </div>
+      <!-- success -->
+      <div class="success-wrap" id="book-suc">
+        <div class="suc-icon">🎉</div>
+        <div class="suc-title">Записано!</div>
+        <div class="suc-text" id="suc-txt">Ждём вас 🛶</div>
+        <button class="btn-main" style="width:180px" onclick="resetBook()">На главную</button>
+      </div>
+      <div class="spacer"></div>
+    </div>
+
+    <!-- CERT -->
+    <div class="c-page" id="cp-cert">
+      <div class="page-title">Подарочный сертификат</div>
+      <div class="page-desc">Подарите близкому заботу и расслабление 🛶</div>
+      <div class="cert-wrap">
+        <label class="inp-lbl">Сумма</label>
+        <div class="amt-grid">
+          <div class="amt-btn" onclick="selAmt(this,3000)"><div class="ab-amt">3 000 ₽</div><div class="ab-lbl">Старт</div></div>
+          <div class="amt-btn" onclick="selAmt(this,5000)"><div class="ab-amt">5 000 ₽</div><div class="ab-lbl">Хит</div></div>
+          <div class="amt-btn" onclick="selAmt(this,10000)"><div class="ab-amt">10 000 ₽</div><div class="ab-lbl">Премиум</div></div>
+        </div>
+        <label class="inp-lbl">Или своя сумма</label>
+        <input class="inp" id="cert-custom" placeholder="Например: 7 000" oninput="custAmt(this)">
+        <div class="cert-card-preview">
+          <div class="ccp-top">Подарочный сертификат</div>
+          <div class="ccp-name">Массаж у Марии в Лодочке 🛶</div>
+          <div class="ccp-div"></div>
+          <div class="ccp-amt" id="ccp-amt">— ₽</div>
+          <div class="ccp-row">
+            <div class="ccp-item"><div class="ccp-lbl">Получатель</div><div class="ccp-val" id="ccp-rec">—</div></div>
+            <div class="ccp-item" style="text-align:right"><div class="ccp-lbl">До</div><div class="ccp-val" id="ccp-exp">—</div></div>
+          </div>
+          <div class="ccp-code" id="ccp-code">MARIA · · · ·</div>
+        </div>
+        <label class="inp-lbl">Имя получателя</label>
+        <input class="inp" id="cert-name" placeholder="Кому дарите?" oninput="updCert()">
+        <label class="inp-lbl">Email для PDF</label>
+        <input class="inp" id="cert-email" placeholder="email@example.com" oninput="chkCert()">
+        <button class="btn-main" id="btn-cert" disabled onclick="buyCert()">🎁 Оформить сертификат</button>
+      </div>
+      <div class="spacer"></div>
+    </div>
+
+    <!-- REVIEWS -->
+    <div class="c-page" id="cp-reviews">
+      <div class="page-title">Отзывы</div>
+      <div class="rating-box">
+        <div class="rating-num">4.9</div>
+        <div class="rating-right">
+          <div class="r-stars">★★★★★</div>
+          <div class="r-count">213 отзывов</div>
+          <div class="r-bar"><span style="font-size:10px;color:var(--text3)">5★</span><div class="rbar"><div class="rbar-fill" style="width:92%"></div></div></div>
+          <div class="r-bar"><span style="font-size:10px;color:var(--text3)">4★</span><div class="rbar"><div class="rbar-fill" style="width:6%"></div></div></div>
+        </div>
+      </div>
+      <div class="rev-card">
+        <div class="rev-top"><div class="rev-av" style="background:linear-gradient(135deg,#c9736a,#8b3a2a)">М</div><div class="rev-meta"><div class="rev-name">Марина К.</div><div class="rev-svc">Антицеллюлитный · Курс 10</div></div><div class="rev-stars">★★★★★</div></div>
+        <div class="rev-text">Мария — волшебница! После курса результат просто потрясающий. И атмосфера как на настоящей лодочке — покачивает и расслабляет 😄</div>
+        <div class="rev-date">15 марта 2026</div>
+      </div>
+      <div class="rev-card">
+        <div class="rev-top"><div class="rev-av" style="background:linear-gradient(135deg,#6a8bc9,#2a4a8b)">А</div><div class="rev-meta"><div class="rev-name">Алексей В.</div><div class="rev-svc">Спортивный · 60 мин</div></div><div class="rev-stars">★★★★★</div></div>
+        <div class="rev-text">Ходил с болью в спине — ушёл как новый. Мария знает своё дело. Правда, лодочка немного качалась, но это придаёт особого шарма 🛶</div>
+        <div class="rev-date">10 марта 2026</div>
+      </div>
+      <div class="rev-card">
+        <div class="rev-top"><div class="rev-av" style="background:linear-gradient(135deg,#6ac98a,#2a7a4a)">С</div><div class="rev-meta"><div class="rev-name">Светлана Д.</div><div class="rev-svc">Классический · 90 мин</div></div><div class="rev-stars">★★★★★</div></div>
+        <div class="rev-text">Подруга подарила сертификат — думала, шутка. Но нет! Реальный массажный салон в лодке. Незабываемый опыт, буду возвращаться!</div>
+        <div class="rev-date">5 марта 2026</div>
+      </div>
+      <div class="spacer"></div>
+    </div>
+
+    <!-- CONTACTS -->
+    <div class="c-page" id="cp-contacts">
+      <div class="page-title">Контакты</div>
+      <div class="ct-wrap">
+        <div class="map-box" onclick="openMap()">
+          <div style="font-size:32px">🛶📍</div>
+          <div style="font-size:13px;color:var(--text3)">Пристань №3, Лодочная набережная</div>
+          <div style="font-size:11px;color:var(--text3)">Открыть карту →</div>
+        </div>
+        <div class="ct-card">
+          <div class="ct-item" onclick="window.open('tel:+79991234567')"><div class="ct-ico br">📞</div><div><div class="ct-lbl">Телефон</div><div class="ct-val">+7 (999) 123-45-67</div></div><span style="color:var(--text3)">›</span></div>
+          <div class="ct-item"><div class="ct-ico gr">💬</div><div><div class="ct-lbl">WhatsApp</div><div class="ct-val">+7 (999) 123-45-67</div></div><span style="color:var(--text3)">›</span></div>
+          <div class="ct-item"><div class="ct-ico gd">📸</div><div><div class="ct-lbl">Instagram</div><div class="ct-val">@massazh_u_marii</div></div><span style="color:var(--text3)">›</span></div>
+          <div class="ct-item"><div class="ct-ico br">🛶</div><div><div class="ct-lbl">Адрес</div><div class="ct-val">Пристань №3, Лодочная набережная, 7</div></div></div>
+        </div>
+        <div class="hours-grid">
+          <div class="h-item"><div class="h-day">Пн — Пт</div><div class="h-time">09:00 – 21:00</div></div>
+          <div class="h-item"><div class="h-day">Сб — Вс</div><div class="h-time">10:00 – 20:00</div></div>
+        </div>
+      </div>
+      <div class="spacer"></div>
+    </div>
+  </div>
+
+  <nav class="c-nav">
+    <button class="c-nav-item active" onclick="cGoPage('home')"><div class="c-nav-icon">🏠</div><div class="c-nav-label">Главная</div></button>
+    <button class="c-nav-item" onclick="cGoPage('services')"><div class="c-nav-icon">🗒</div><div class="c-nav-label">Услуги</div></button>
+    <button class="c-nav-item" onclick="cGoPage('booking')"><div class="c-nav-icon">📅</div><div class="c-nav-label">Запись</div></button>
+    <button class="c-nav-item" onclick="cGoPage('cert')"><div class="c-nav-icon">🎁</div><div class="c-nav-label">Сертификат</div></button>
+    <button class="c-nav-item" onclick="cGoPage('reviews')"><div class="c-nav-icon">⭐</div><div class="c-nav-label">Отзывы</div></button>
+  </nav>
+</div>
+
+<!-- ═══════ ADMIN APP ═══════ -->
+<div id="admin-app">
+  <div class="a-topbar">
+    <div class="a-logo">🛶 Лодочка<small>Панель Марии</small></div>
+    <div class="a-badge">● Онлайн</div>
+    <button class="a-exit-btn" onclick="exitAdmin()" title="Выйти">✕</button>
+  </div>
+
+  <div class="a-pages">
+
+    <!-- DASHBOARD -->
+    <div class="a-page active" id="ap-dash">
+      <div class="a-section">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--atext)">Дашборд</div>
+          <div style="font-size:12px;color:var(--atext2)">Март 2026</div>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card" data-icon="💰"><div class="stat-lbl">Выручка</div><div class="stat-val">87 500 ₽</div><div class="stat-delta up">↑ +12% к прошлому мес.</div></div>
+        <div class="stat-card" data-icon="📅"><div class="stat-lbl">Записей</div><div class="stat-val">24</div><div class="stat-delta up">↑ +3 к прошлой нед.</div></div>
+        <div class="stat-card" data-icon="👥"><div class="stat-lbl">Клиентов</div><div class="stat-val">18</div><div class="stat-delta up">↑ 5 новых</div></div>
+        <div class="stat-card" data-icon="🎁"><div class="stat-lbl">Сертификатов</div><div class="stat-val">7</div><div class="stat-delta up">↑ +2 на этой нед.</div></div>
+      </div>
+      <div class="a-spacer"></div>
+      <div class="chart-outer">
+        <div class="a-card-hdr" style="padding:12px 14px 8px;"><span class="a-card-title">Выручка по дням (март)</span></div>
+        <div class="chart-box" id="dash-chart"></div>
+      </div>
+      <div class="a-spacer"></div>
+      <div style="padding:0 14px;">
+        <div class="a-card">
+          <div class="a-card-hdr"><span class="a-card-title">Ближайшие записи</span><span class="a-card-action" onclick="aGoPage('cal')">Все →</span></div>
+          <div class="a-row"><div style="font-size:20px">💆</div><div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--atext)">Марина Козлова</div><div style="font-size:11px;color:var(--atext2)">Классический · 60 мин · 13:00</div></div><span class="a-tag green">Сегодня</span></div>
+          <div class="a-row"><div style="font-size:20px">🍊</div><div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--atext)">Светлана Дима</div><div style="font-size:11px;color:var(--atext2)">Антицеллюлитный · 90 мин · 16:00</div></div><span class="a-tag green">Сегодня</span></div>
+          <div class="a-row"><div style="font-size:20px">🏃</div><div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--atext)">Алексей Борисов</div><div style="font-size:11px;color:var(--atext2)">Спортивный · 60 мин · 10:00</div></div><span class="a-tag blue">Завтра</span></div>
+        </div>
+      </div>
+      <div class="a-spacer"></div>
+      <div style="padding:0 14px;">
+        <div class="a-card">
+          <div class="a-card-hdr"><span class="a-card-title">Активность</span></div>
+          <div class="a-row"><div class="a-tag green" style="flex-shrink:0">Запись</div><div style="flex:1;padding-left:10px;font-size:13px;color:var(--atext)">Новая запись от Анны Петровой</div><div style="font-size:11px;color:var(--atext3)">14:23</div></div>
+          <div class="a-row"><div class="a-tag purple" style="flex-shrink:0">Сертификат</div><div style="flex:1;padding-left:10px;font-size:13px;color:var(--atext)">Куплен сертификат 5 000 ₽</div><div style="font-size:11px;color:var(--atext3)">11:05</div></div>
+          <div class="a-row"><div class="a-tag gold" style="flex-shrink:0">Оплата</div><div style="flex:1;padding-left:10px;font-size:13px;color:var(--atext)">Получена оплата 4 500 ₽</div><div style="font-size:11px;color:var(--atext3)">09:30</div></div>
+        </div>
+      </div>
+      <div class="a-spacer"></div>
+    </div>
+
+    <!-- CALENDAR -->
+    <div class="a-page" id="ap-cal">
+      <div class="a-section">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+          <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--atext)">Календарь</div>
+          <button class="a-btn-gold" style="width:auto;padding:8px 14px;font-size:12px;" onclick="showAddBooking()">+ Записать</button>
+        </div>
+        <div style="font-size:12px;color:var(--atext2);margin-bottom:14px;">22 марта 2026 · Воскресенье</div>
+        <!-- day view -->
+        <div class="a-card" style="overflow:visible;">
+          <div class="a-card-hdr"><span class="a-card-title">Расписание на сегодня</span></div>
+          <div id="day-schedule" style="padding:0 14px 14px;display:flex;flex-direction:column;gap:8px;margin-top:12px;"></div>
+        </div>
+      </div>
+      <div class="a-spacer"></div>
+      <div style="padding:0 14px;">
+        <div class="a-card">
+          <div class="a-card-hdr"><span class="a-card-title">Неделя 18–24 марта</span></div>
+          <div style="overflow-x:auto;padding:0 14px 14px;">
+            <div id="week-view" style="min-width:460px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- add booking modal -->
+      <div id="add-booking-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:500;display:none;align-items:flex-end;">
+        <div style="background:var(--abg2);border-radius:20px 20px 0 0;padding:24px 18px;width:100%;border:1px solid var(--aborder);">
+          <div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--atext);margin-bottom:16px;">Новая запись</div>
+          <label class="a-inp-lbl">Клиент</label>
+          <input class="a-inp" placeholder="Имя клиента" id="nb-name">
+          <label class="a-inp-lbl">Услуга</label>
+          <select class="a-inp" id="nb-svc"><option>💆 Классический (60 мин)</option><option>💆 Классический (90 мин)</option><option>🏃 Спортивный (60 мин)</option><option>🍊 Антицеллюлитный (60 мин)</option></select>
+          <label class="a-inp-lbl">Время</label>
+          <input class="a-inp" placeholder="HH:MM" id="nb-time" value="10:00">
+          <div style="display:flex;gap:10px;margin-top:6px;">
+            <button class="a-btn-gold" style="flex:1;" onclick="addBooking()">Добавить</button>
+            <button class="a-btn-outline" style="flex:1;" onclick="hideAddBooking()">Отмена</button>
+          </div>
+        </div>
+      </div>
+      <div class="a-spacer"></div>
+    </div>
+
+    <!-- FINANCE -->
+    <div class="a-page" id="ap-fin">
+      <div class="a-section">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--atext);margin-bottom:12px;">Бухгалтерия</div>
+        <div class="fin-total">
+          <div class="fin-month">МАРТ 2026 · ИТОГО</div>
+          <div class="fin-amount">87 500 ₽</div>
+          <div class="fin-delta">↑ +12% к февралю</div>
+        </div>
+        <div class="fin-row-grid">
+          <div class="fin-mini"><div class="fm-lbl">Доходы</div><div class="fm-val green">94 500 ₽</div></div>
+          <div class="fin-mini"><div class="fm-lbl">Расходы</div><div class="fm-val red">7 000 ₽</div></div>
+        </div>
+        <div class="a-card">
+          <div class="a-card-hdr"><span class="a-card-title">Последние операции</span></div>
+          <div class="a-row"><div style="font-size:18px">💚</div><div style="flex:1;padding-left:8px"><div style="font-size:13px;font-weight:600;color:var(--atext)">Классический массаж</div><div style="font-size:11px;color:var(--atext2)">Марина К. · 22 мар</div></div><div style="font-size:14px;font-weight:700;color:var(--agreen)">+4 500 ₽</div></div>
+          <div class="a-row"><div style="font-size:18px">💚</div><div style="flex:1;padding-left:8px"><div style="font-size:13px;font-weight:600;color:var(--atext)">Сертификат</div><div style="font-size:11px;color:var(--atext2)">Анна П. · 22 мар</div></div><div style="font-size:14px;font-weight:700;color:var(--agreen)">+5 000 ₽</div></div>
+          <div class="a-row"><div style="font-size:18px">🔴</div><div style="flex:1;padding-left:8px"><div style="font-size:13px;font-weight:600;color:var(--atext)">Масла и расходники</div><div style="font-size:11px;color:var(--atext2)">22 мар</div></div><div style="font-size:14px;font-weight:700;color:var(--ared)">-2 500 ₽</div></div>
+          <div class="a-row"><div style="font-size:18px">💚</div><div style="flex:1;padding-left:8px"><div style="font-size:13px;font-weight:600;color:var(--atext)">Антицеллюлитный</div><div style="font-size:11px;color:var(--atext2)">Светлана Д. · 21 мар</div></div><div style="font-size:14px;font-weight:700;color:var(--agreen)">+5 500 ₽</div></div>
+          <div class="a-row"><div style="font-size:18px">🔴</div><div style="flex:1;padding-left:8px"><div style="font-size:13px;font-weight:600;color:var(--atext)">Аренда лодочки</div><div style="font-size:11px;color:var(--atext2)">21 мар</div></div><div style="font-size:14px;font-weight:700;color:var(--ared)">-4 500 ₽</div></div>
+        </div>
+        <div class="a-section-title" style="padding:14px 0 8px;">Добавить расход</div>
+        <label class="a-inp-lbl">Описание</label>
+        <input class="a-inp" id="exp-desc" placeholder="Например: масло для массажа">
+        <label class="a-inp-lbl">Сумма</label>
+        <input class="a-inp" id="exp-amt" placeholder="1 500">
+        <button class="a-btn-gold" onclick="addExpense()">Добавить расход</button>
+        <div class="a-spacer"></div>
+        <div class="a-card">
+          <div class="a-card-hdr"><span class="a-card-title">Отчёт по месяцам</span></div>
+          <div class="a-row"><span style="flex:1;font-size:13px;color:var(--atext)">Март 2026</span><span style="color:var(--agreen);font-weight:700;font-size:13px;">87 500 ₽</span></div>
+          <div class="a-row"><span style="flex:1;font-size:13px;color:var(--atext)">Февраль 2026</span><span style="color:var(--agold);font-weight:700;font-size:13px;">78 200 ₽</span></div>
+          <div class="a-row"><span style="flex:1;font-size:13px;color:var(--atext)">Январь 2026</span><span style="color:var(--agold);font-weight:700;font-size:13px;">71 000 ₽</span></div>
+        </div>
+      </div>
+      <div class="a-spacer"></div>
+    </div>
+
+    <!-- CERTIFICATES -->
+    <div class="a-page" id="ap-cert">
+      <div class="a-section">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--atext)">Сертификаты</div>
+          <div style="display:flex;gap:8px;">
+            <span class="a-tag green">Активные: 5</span>
+            <span class="a-tag red">Использованы: 2</span>
+          </div>
+        </div>
+        <label class="a-inp-lbl">Проверить код</label>
+        <div style="display:flex;gap:8px;margin-bottom:14px;">
+          <input class="a-inp" id="cert-check-inp" placeholder="MARIA-XXXX-XX" style="margin:0;flex:1;">
+          <button class="a-btn-gold" style="width:auto;padding:11px 16px;" onclick="checkCert()">Проверить</button>
+        </div>
+        <div id="cert-check-result"></div>
+        <div id="cert-list"></div>
+      </div>
+      <div class="a-spacer"></div>
+    </div>
+
+    <!-- CLIENTS -->
+    <div class="a-page" id="ap-clients">
+      <div class="a-section">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--atext)">Клиенты</div>
+          <span class="a-tag blue">18 человек</span>
+        </div>
+        <input class="a-inp" placeholder="🔍  Поиск клиента..." id="client-search" oninput="filterClients(this.value)">
+        <div id="clients-list"></div>
+      </div>
+      <div class="a-spacer"></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="a-page" id="ap-settings">
+      <div class="a-section">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--atext);margin-bottom:14px;">Настройки</div>
+
+        <div class="a-section-title" style="padding:0 0 8px;">Услуги и цены</div>
+        <div class="svc-setting">
+          <div class="ss-hdr"><div class="ss-emoji">💆</div><div class="ss-name">Классический</div><button class="ss-toggle on" onclick="togSvc(this)"></button></div>
+          <div class="ss-body">
+            <div class="ss-price-row"><span class="ss-price-lbl">60 мин:</span><input class="ss-price-inp" value="4 500 ₽"></div>
+            <div class="ss-price-row"><span class="ss-price-lbl">90 мин:</span><input class="ss-price-inp" value="6 000 ₽"></div>
+          </div>
+        </div>
+        <div class="svc-setting">
+          <div class="ss-hdr"><div class="ss-emoji">🏃</div><div class="ss-name">Спортивный</div><button class="ss-toggle on" onclick="togSvc(this)"></button></div>
+          <div class="ss-body">
+            <div class="ss-price-row"><span class="ss-price-lbl">60 мин:</span><input class="ss-price-inp" value="5 000 ₽"></div>
+            <div class="ss-price-row"><span class="ss-price-lbl">90 мин:</span><input class="ss-price-inp" value="7 000 ₽"></div>
+          </div>
+        </div>
+        <div class="svc-setting">
+          <div class="ss-hdr"><div class="ss-emoji">🍊</div><div class="ss-name">Антицеллюлитный</div><button class="ss-toggle on" onclick="togSvc(this)"></button></div>
+          <div class="ss-body">
+            <div class="ss-price-row"><span class="ss-price-lbl">60 мин:</span><input class="ss-price-inp" value="5 500 ₽"></div>
+            <div class="ss-price-row"><span class="ss-price-lbl">Курс 10:</span><input class="ss-price-inp" value="45 000 ₽"></div>
+          </div>
+        </div>
+
+        <div class="a-section-title" style="padding:14px 0 8px;">Расписание</div>
+        <div class="a-card" style="margin-bottom:12px;">
+          <div class="toggle-row"><div class="tr-info"><div class="tr-name">Понедельник — Пятница</div><div class="tr-sub">09:00 — 21:00</div></div><button class="ss-toggle on" onclick="togSvc(this)"></button></div>
+          <div class="toggle-row"><div class="tr-info"><div class="tr-name">Суббота — Воскресенье</div><div class="tr-sub">10:00 — 20:00</div></div><button class="ss-toggle on" onclick="togSvc(this)"></button></div>
+        </div>
+
+        <div class="a-section-title" style="padding:0 0 8px;">Уведомления</div>
+        <div class="a-card" style="margin-bottom:12px;">
+          <div class="toggle-row"><div class="tr-info"><div class="tr-name">Новая запись</div><div class="tr-sub">Уведомление в Telegram</div></div><button class="ss-toggle on" onclick="togSvc(this)"></button></div>
+          <div class="toggle-row"><div class="tr-info"><div class="tr-name">Напоминание клиенту</div><div class="tr-sub">За 1 час до сеанса</div></div><button class="ss-toggle on" onclick="togSvc(this)"></button></div>
+          <div class="toggle-row"><div class="tr-info"><div class="tr-name">Отчёт за день</div><div class="tr-sub">Каждый вечер в 22:00</div></div><button class="ss-toggle off" onclick="togSvc(this)"></button></div>
+        </div>
+
+        <div class="a-section-title" style="padding:0 0 8px;">Безопасность</div>
+        <div class="a-card" style="margin-bottom:12px;">
+          <div class="toggle-row" style="cursor:pointer;" onclick="changePIN()"><div class="tr-info"><div class="tr-name">Сменить PIN-код</div><div class="tr-sub">Текущий: ••••</div></div><span style="color:var(--agold)">›</span></div>
+        </div>
+
+        <button class="a-btn-gold" onclick="saveSettings()">💾 Сохранить настройки</button>
+      </div>
+      <div class="a-spacer"></div>
+    </div>
+  </div>
+
+  <nav class="a-nav">
+    <button class="a-nav-item active" onclick="aGoPage('dash')"><div class="a-nav-icon">📊</div><div class="a-nav-label">Дашборд</div></button>
+    <button class="a-nav-item" onclick="aGoPage('cal')"><div class="a-nav-icon">📅</div><div class="a-nav-label">Записи</div></button>
+    <button class="a-nav-item" onclick="aGoPage('fin')"><div class="a-nav-icon">💰</div><div class="a-nav-label">Финансы</div></button>
+    <button class="a-nav-item" onclick="aGoPage('cert')"><div class="a-nav-icon">🎁</div><div class="a-nav-label">Сертиф.</div></button>
+    <button class="a-nav-item" onclick="aGoPage('clients')"><div class="a-nav-icon">👥</div><div class="a-nav-label">Клиенты</div></button>
+    <button class="a-nav-item" onclick="aGoPage('settings')"><div class="a-nav-icon">⚙️</div><div class="a-nav-label">Настройки</div></button>
+  </nav>
+</div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();}
+
+// ═══ PIN ═══
+const CORRECT_PIN = '1234';
+let pinVal = '';
+
+function pinPress(d) {
+  if(!d || pinVal.length>=4) return;
+  pinVal += d;
+  updateDots();
+  if(pinVal.length===4) setTimeout(checkPin,150);
+}
+function pinDel() {
+  pinVal = pinVal.slice(0,-1);
+  updateDots();
+}
+function updateDots(err) {
+  for(let i=0;i<4;i++){
+    const d=document.getElementById('pd'+i);
+    d.className='pin-dot';
+    if(err) d.classList.add('error');
+    else if(i<pinVal.length) d.classList.add('filled');
+  }
+}
+function checkPin() {
+  if(pinVal===CORRECT_PIN) {
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('admin-app').style.display='flex';
+    initAdmin();
+    if(tg) tg.HapticFeedback?.notificationOccurred('success');
+  } else {
+    updateDots(true);
+    if(tg) tg.HapticFeedback?.notificationOccurred('error');
+    setTimeout(()=>{pinVal='';updateDots();},700);
+  }
+}
+function goClient() {
+  document.getElementById('client-app').style.display='flex';
+}
+function showAdminLogin() {
+  document.getElementById('client-app').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  pinVal=''; updateDots();
+}
+function exitAdmin() {
+  document.getElementById('admin-app').style.display='none';
+  document.getElementById('client-app').style.display='flex';
+}
+
+// ═══ CLIENT NAV ═══
+function cGoPage(id) {
+  document.querySelectorAll('.c-page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('cp-'+id).classList.add('active');
+  document.querySelectorAll('.c-nav-item').forEach((n,i)=>{
+    n.classList.toggle('active',['home','services','booking','cert','reviews'][i]===id);
+  });
+}
+
+// ═══ BOOKING ═══
+const bk={svc:'',dur:'',date:'',time:'',p60:4500,p90:6000,price:0};
+let cStep=0,calY=new Date().getFullYear(),calM=new Date().getMonth();
+const MOS=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+
+function cSelSvc(el,name,p60,p90) {
+  document.querySelectorAll('#sb0 .ch-item').forEach(i=>i.classList.remove('sel'));
+  el.classList.add('sel'); bk.svc=name; bk.p60=p60; bk.p90=p90;
+  document.getElementById('lbl60').textContent=p60.toLocaleString('ru')+' ₽';
+  document.getElementById('lbl90').textContent=p90.toLocaleString('ru')+' ₽';
+  document.getElementById('bsb0').disabled=false;
+}
+function cSelDur(el,dur) {
+  document.querySelectorAll('#sb1 .ch-item').forEach(i=>i.classList.remove('sel'));
+  el.classList.add('sel'); bk.dur=dur; bk.price=dur==='60 минут'?bk.p60:bk.p90;
+  document.getElementById('bsb1').disabled=false;
+}
+function cNextStep(n) {
+  document.querySelectorAll('.step-blk').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sb'+n).classList.add('active');
+  cStep=n; updateSDots();
+  if(n===2) renderCal();
+  if(n===3) renderTimes();
+  if(n===4) fillConfirm();
+  document.getElementById('cp-booking').scrollTop=0;
+}
+function updateSDots() {
+  for(let i=0;i<5;i++){
+    const d=document.getElementById('sd'+i);
+    d.className='s-dot';
+    if(i<cStep) d.classList.add('done');
+    else if(i===cStep) d.classList.add('active');
+  }
+}
+function chgMon(d){calM+=d;if(calM>11){calM=0;calY++;}if(calM<0){calM=11;calY--;}renderCal();}
+function renderCal(){
+  document.getElementById('cal-lbl').textContent=MOS[calM]+' '+calY;
+  const g=document.getElementById('cal-g');
+  const DNS=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+  g.innerHTML=DNS.map(d=>`<div class="cal-dn">${d}</div>`).join('');
+  const today=new Date(); today.setHours(0,0,0,0);
+  const first=new Date(calY,calM,1);
+  let dow=first.getDay(); dow=dow===0?6:dow-1;
+  for(let i=0;i<dow;i++) g.innerHTML+='<div></div>';
+  const dim=new Date(calY,calM+1,0).getDate();
+  for(let d=1;d<=dim;d++){
+    const dt=new Date(calY,calM,d); const past=dt<today; const isToday=dt.getTime()===today.getTime();
+    const ds=`${d} ${MOS[calM].slice(0,3)} ${calY}`;
+    let cls='cal-d'+(past?' past':'')+(isToday?' today':'')+(bk.date===ds?' sel':'');
+    g.innerHTML+=`<div class="${cls}"${!past?` onclick="selDate(this,'${ds}')"`:''}>${d}</div>`;
+  }
+}
+function selDate(el,ds){
+  document.querySelectorAll('.cal-d').forEach(d=>d.classList.remove('sel'));
+  el.classList.add('sel'); bk.date=ds; document.getElementById('bsb2').disabled=false;
+}
+function renderTimes(){
+  const slots=['10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00'];
+  const busy=['12:00','15:00','18:00'];
+  document.getElementById('time-g').innerHTML=slots.map(t=>{
+    const b=busy.includes(t),s=bk.time===t;
+    return `<div class="t-slot${b?' busy':''}${s?' sel':''}"${!b?` onclick="selTime(this,'${t}')"`:''}>${b?t+'<br><small style="font-size:9px">занято</small>':t}</div>`;
+  }).join('');
+}
+function selTime(el,t){
+  document.querySelectorAll('.t-slot:not(.busy)').forEach(s=>s.classList.remove('sel'));
+  el.classList.add('sel'); bk.time=t; document.getElementById('bsb3').disabled=false;
+}
+function fillConfirm(){
+  document.getElementById('cv-svc').textContent=bk.svc;
+  document.getElementById('cv-dur').textContent=bk.dur;
+  document.getElementById('cv-date').textContent=bk.date;
+  document.getElementById('cv-time').textContent=bk.time;
+  document.getElementById('cv-price').textContent=bk.price.toLocaleString('ru')+' ₽';
+}
+function chkConfirm(){
+  const n=document.getElementById('b-name').value.trim();
+  const p=document.getElementById('b-phone').value.trim();
+  document.getElementById('b-confirm').disabled=!(n.length>=2&&p.length>=10);
+}
+function submitBook(){
+  const name=document.getElementById('b-name').value;
+  document.querySelectorAll('.step-blk').forEach(b=>b.classList.remove('active'));
+  document.getElementById('c-step-dots').style.display='none';
+  const suc=document.getElementById('book-suc'); suc.classList.add('show');
+  document.getElementById('suc-txt').innerHTML=`<b>${name}</b>, вы записаны! 🛶<br>${bk.svc} · ${bk.dur}<br>${bk.date} в ${bk.time}`;
+  if(tg) tg.HapticFeedback?.notificationOccurred('success');
+}
+function resetBook(){
+  document.getElementById('book-suc').classList.remove('show');
+  document.getElementById('c-step-dots').style.display='flex';
+  Object.assign(bk,{svc:'',dur:'',date:'',time:'',price:0});
+  cNextStep(0);
+  document.querySelectorAll('.ch-item').forEach(i=>i.classList.remove('sel'));
+  ['bsb0','bsb1','bsb2','bsb3'].forEach(id=>{const b=document.getElementById(id);if(b)b.disabled=true;});
+  cGoPage('home');
+}
+function bookSvc(name){
+  cGoPage('booking');
+  setTimeout(()=>{
+    document.querySelectorAll('#sb0 .ch-item').forEach(el=>{
+      if(el.querySelector('.ch-name').textContent.trim()===name.replace(/^.+\s/,'').trim()){
+        const p={Классический:[4500,6000],Спортивный:[5000,7000],Антицеллюлитный:[5500,8000]};
+        const key=name.replace(/^.+\s/,'').trim();
+        cSelSvc(el,name,p[key]?.[0]||4500,p[key]?.[1]||6000);
+      }
+    });
+  },100);
+}
+
+// ═══ CERT CLIENT ═══
+let certAmt=0;
+function selAmt(el,v){
+  document.querySelectorAll('.amt-btn').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel'); certAmt=v; document.getElementById('cert-custom').value='';
+  updCert(); chkCert();
+}
+function custAmt(inp){
+  document.querySelectorAll('.amt-btn').forEach(b=>b.classList.remove('sel'));
+  certAmt=parseInt(inp.value.replace(/\D/g,''))||0; updCert(); chkCert();
+}
+function updCert(){
+  const name=document.getElementById('cert-name').value.trim()||'—';
+  const exp=new Date(); exp.setMonth(exp.getMonth()+6);
+  const expStr=exp.toLocaleDateString('ru',{day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('ccp-amt').textContent=(certAmt?certAmt.toLocaleString('ru'):' —')+' ₽';
+  document.getElementById('ccp-rec').textContent=name;
+  document.getElementById('ccp-exp').textContent=certAmt?expStr:'—';
+  document.getElementById('ccp-code').textContent=certAmt?'MARIA-'+Math.random().toString(36).slice(2,6).toUpperCase():'MARIA · · · ·';
+  chkCert();
+}
+function chkCert(){
+  const name=document.getElementById('cert-name').value.trim();
+  const email=document.getElementById('cert-email').value.trim();
+  document.getElementById('btn-cert').disabled=!(certAmt>=1000&&name.length>=2&&email.includes('@'));
+}
+function buyCert(){
+  alert('✅ Сертификат оформлен!\n\nPDF отправлен на '+document.getElementById('cert-email').value+'\n\n🛶 Приятного использования!');
+  if(tg) tg.HapticFeedback?.notificationOccurred('success');
+}
+function openMap(){if(tg)tg.openLink('https://maps.google.com');else window.open('https://maps.google.com');}
+
+// ═══ ADMIN NAV ═══
+function aGoPage(id){
+  document.querySelectorAll('.a-page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('ap-'+id).classList.add('active');
+  document.querySelectorAll('.a-nav-item').forEach((n,i)=>{
+    n.classList.toggle('active',['dash','cal','fin','cert','clients','settings'][i]===id);
+  });
+}
+
+// ═══ ADMIN INIT ═══
+function initAdmin(){
+  renderChart(); renderDaySchedule(); renderWeek();
+  renderCerts(); renderClients();
+}
+
+function renderChart(){
+  const vals=[3200,4500,0,6800,4200,5500,3800,7200,5100,8400,6300,4900,0,5600,7800,4400,6200,5300,8700,7100,4600,5900,0,6700,8200,4300,7500,5800,4100,6900,0];
+  const labels=['1','2','3','4','5','6','7','8','9','10','11','12','13','14','15','16','17','18','19','20','21','22','23','24','25','26','27','28','29','30','31'];
+  const max=Math.max(...vals)||1;
+  const chart=document.getElementById('dash-chart');
+  chart.innerHTML=vals.slice(0,22).map((v,i)=>`
+    <div class="bar-wrap">
+      <div class="bar${i===21?' hi':''}" data-v="${v?v.toLocaleString('ru')+' ₽':'выходной'}"
+        style="height:${Math.max(4,v/max*70)}px"></div>
+      <div class="bar-lbl">${i%3===0?labels[i]:''}</div>
+    </div>`).join('');
+}
+
+const BOOKINGS=[
+  {time:'10:00',name:'Алексей Борисов',svc:'Спортивный 60 мин',done:true},
+  {time:'12:00',name:'Марина Козлова',svc:'Классический 60 мин',done:false},
+  {time:'14:30',name:'Ольга Семёнова',svc:'Антицеллюлитный 90 мин',done:false},
+  {time:'16:00',name:'Светлана Дима',svc:'Антицеллюлитный 90 мин',done:false},
+  {time:'18:30',name:'Наталья Иванова',svc:'Классический 60 мин',done:false},
+];
+
+function renderDaySchedule(){
+  document.getElementById('day-schedule').innerHTML=BOOKINGS.map(b=>`
+    <div style="background:var(--abg3);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;border:1px solid var(--aborder);">
+      <div style="font-size:13px;font-weight:700;color:var(--agold);width:44px;flex-shrink:0;">${b.time}</div>
+      <div style="flex:1;">
+        <div style="font-size:13px;font-weight:700;color:var(--atext);">${b.name}</div>
+        <div style="font-size:11px;color:var(--atext2);">${b.svc}</div>
+      </div>
+      <span class="a-tag ${b.done?'green':'gold'}">${b.done?'✓ Готово':'Ожидает'}</span>
+    </div>`).join('');
+}
+
+function renderWeek(){
+  const days=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+  const dates=['18','19','20','21','22','23','24'];
+  const slots=[
+    [null,null,'💆 Марина',null,'💆 Алексей',null,null],
+    [null,null,null,'🍊 Ольга',null,null,null],
+    ['🏃 Игорь',null,null,null,'🍊 Света',null,null],
+    [null,'💆 Анна',null,null,null,'💆 Юля',null],
+  ];
+  const times=['10:00','12:00','14:00','16:00'];
+  let html='<div style="display:grid;grid-template-columns:46px repeat(7,1fr);gap:2px;">';
+  html+='<div style="background:var(--abg3);padding:6px 4px;font-size:9px;color:var(--atext3);border-radius:4px;"></div>';
+  days.forEach((d,i)=>html+=`<div style="background:var(--abg3);padding:5px 3px;text-align:center;border-radius:4px;${i===4?'border:1px solid var(--agold);':''}">`+
+    `<div style="font-size:9px;font-weight:700;color:${i===4?'var(--agold)':'var(--atext2)'};">${d}</div>`+
+    `<div style="font-size:10px;color:${i===4?'var(--agold2)':'var(--atext3)'};">${dates[i]}</div></div>`);
+  times.forEach((t,ti)=>{
+    html+=`<div style="background:var(--abg2);padding:6px 4px;text-align:right;font-size:9px;color:var(--atext3);border-radius:4px;">${t}</div>`;
+    days.forEach((_,di)=>{
+      const slot=slots[ti][di];
+      html+=slot
+        ?`<div style="background:var(--agold-dim);border-left:2px solid var(--agold);border-radius:4px;padding:4px;margin:1px;cursor:pointer;"><div style="font-size:9px;font-weight:700;color:var(--agold);line-height:1.2;">${slot}</div></div>`
+        :`<div style="background:var(--abg2);border-radius:4px;margin:1px;min-height:36px;"></div>`;
+    });
+  });
+  html+='</div>';
+  document.getElementById('week-view').innerHTML=html;
+}
+
+function showAddBooking(){document.getElementById('add-booking-modal').style.display='flex';}
+function hideAddBooking(){document.getElementById('add-booking-modal').style.display='none';}
+function addBooking(){
+  const name=document.getElementById('nb-name').value||'Новый клиент';
+  const svc=document.getElementById('nb-svc').value;
+  const time=document.getElementById('nb-time').value;
+  BOOKINGS.push({time,name,svc:svc.replace(/^..\s/,''),done:false});
+  BOOKINGS.sort((a,b)=>a.time.localeCompare(b.time));
+  renderDaySchedule(); hideAddBooking();
+  alert('✅ Запись добавлена!');
+}
+
+// ═══ CERTS ADMIN ═══
+const CERTS=[
+  {code:'MARIA-A3F2-KX',amount:5000,recipient:'Анна',email:'anna@mail.ru',expires:'22 сен 2026',used:false},
+  {code:'MARIA-B7D1-PQ',amount:3000,recipient:'Ольга',email:'olga@mail.ru',expires:'15 сен 2026',used:false},
+  {code:'MARIA-C9E4-YZ',amount:10000,recipient:'Марина',email:'marina@mail.ru',expires:'10 авг 2026',used:false},
+  {code:'MARIA-D2K8-RW',amount:5000,recipient:'Света',email:'sveta@mail.ru',expires:'01 июл 2026',used:false},
+  {code:'MARIA-E5L3-MN',amount:3000,recipient:'Наташа',email:'natasha@mail.ru',expires:'30 июн 2026',used:false},
+  {code:'MARIA-F1G6-AB',amount:5000,recipient:'Юля',email:'yulia@mail.ru',expires:'10 мар 2026',used:true},
+  {code:'MARIA-H4J9-CD',amount:3000,recipient:'Катя',email:'katya@mail.ru',expires:'01 мар 2026',used:true},
+];
+function renderCerts(){
+  document.getElementById('cert-list').innerHTML=CERTS.map(c=>`
+    <div class="cert-admin-card">
+      <div class="ca-top">
+        <div class="ca-code">${c.code}</div>
+        <span class="a-tag ${c.used?'red':'green'}">${c.used?'Использован':'Активен'}</span>
+      </div>
+      <div class="ca-row"><span class="car-l">Получатель</span><span class="car-v">${c.recipient}</span></div>
+      <div class="ca-row"><span class="car-l">Номинал</span><span class="car-v" style="color:var(--agold)">${c.amount.toLocaleString('ru')} ₽</span></div>
+      <div class="ca-row"><span class="car-l">Email</span><span class="car-v">${c.email}</span></div>
+      <div class="ca-row"><span class="car-l">Действует до</span><span class="car-v">${c.expires}</span></div>
+      ${!c.used?`<div style="margin-top:10px;"><button class="a-btn-green" onclick="useCert('${c.code}')">✓ Погасить сертификат</button></div>`:''}
+    </div>`).join('');
+}
+function checkCert(){
+  const code=document.getElementById('cert-check-inp').value.trim().toUpperCase();
+  const c=CERTS.find(x=>x.code===code);
+  const res=document.getElementById('cert-check-result');
+  if(!c){
+    res.innerHTML=`<div style="background:var(--ared-dim);border:1px solid rgba(248,113,113,.3);border-radius:12px;padding:12px 14px;margin-bottom:12px;color:var(--ared);font-size:13px;font-weight:700;">❌ Сертификат не найден</div>`;
+  } else if(c.used){
+    res.innerHTML=`<div style="background:var(--ared-dim);border:1px solid rgba(248,113,113,.3);border-radius:12px;padding:12px 14px;margin-bottom:12px;color:var(--ared);font-size:13px;font-weight:700;">⚠️ Сертификат уже использован</div>`;
+  } else {
+    res.innerHTML=`<div style="background:var(--agreen-dim);border:1px solid rgba(62,207,142,.25);border-radius:12px;padding:14px;margin-bottom:12px;">
+      <div style="color:var(--agreen);font-size:13px;font-weight:700;margin-bottom:8px;">✅ Сертификат действителен</div>
+      <div style="font-size:12px;color:var(--atext2);">Получатель: <b style="color:var(--atext)">${c.recipient}</b></div>
+      <div style="font-size:12px;color:var(--atext2);">Номинал: <b style="color:var(--agold)">${c.amount.toLocaleString('ru')} ₽</b></div>
+      <div style="font-size:12px;color:var(--atext2);">До: ${c.expires}</div>
+      <button class="a-btn-green" style="margin-top:10px;width:100%;" onclick="useCert('${c.code}')">✓ Погасить</button>
+    </div>`;
+  }
+}
+function useCert(code){
+  const c=CERTS.find(x=>x.code===code);
+  if(c){c.used=true;renderCerts();document.getElementById('cert-check-result').innerHTML='';}
+  alert('✅ Сертификат '+code+' погашен');
+}
+
+// ═══ CLIENTS ═══
+const CLIENTS=[
+  {name:'Марина Козлова',phone:'+7 999 111-22-33',visits:12,spend:54000,tag:'Постоянная',color:'linear-gradient(135deg,#c9736a,#8b3a2a)',init:'М'},
+  {name:'Алексей Борисов',phone:'+7 999 222-33-44',visits:8,spend:40000,tag:'VIP',color:'linear-gradient(135deg,#6a8bc9,#2a4a8b)',init:'А'},
+  {name:'Светлана Дима',phone:'+7 999 333-44-55',visits:5,spend:27500,tag:'Активная',color:'linear-gradient(135deg,#6ac98a,#2a7a4a)',init:'С'},
+  {name:'Ольга Семёнова',phone:'+7 999 444-55-66',visits:3,spend:15000,tag:'Новая',color:'linear-gradient(135deg,#c9a96a,#7a5a2a)',init:'О'},
+  {name:'Наталья Иванова',phone:'+7 999 555-66-77',visits:7,spend:35000,tag:'Постоянная',color:'linear-gradient(135deg,#c96aa0,#7a2a5a)',init:'Н'},
+  {name:'Анна Петрова',phone:'+7 999 666-77-88',visits:2,spend:10000,tag:'Новая',color:'linear-gradient(135deg,#6ac9c9,#2a7a7a)',init:'А'},
+  {name:'Юлия Белова',phone:'+7 999 777-88-99',visits:9,spend:45000,tag:'VIP',color:'linear-gradient(135deg,#a06ac9,#5a2a7a)',init:'Ю'},
+  {name:'Екатерина Смирнова',phone:'+7 999 888-99-00',visits:4,spend:20000,tag:'Активная',color:'linear-gradient(135deg,#6a9bc9,#2a4a8b)',init:'Е'},
+];
+function renderClients(filter=''){
+  const list=CLIENTS.filter(c=>c.name.toLowerCase().includes(filter.toLowerCase()));
+  document.getElementById('clients-list').innerHTML=list.map(c=>`
+    <div class="client-card">
+      <div class="client-av" style="background:${c.color}">${c.init}</div>
+      <div class="client-info">
+        <div class="client-name">${c.name}</div>
+        <div class="client-meta">${c.phone} · <span class="a-tag ${c.tag==='VIP'?'gold':c.tag==='Новая'?'blue':'green'}" style="padding:1px 7px;font-size:10px;">${c.tag}</span></div>
+      </div>
+      <div class="client-stat">
+        <div class="client-visits">${c.visits} визитов</div>
+        <div class="client-spend">${c.spend.toLocaleString('ru')} ₽</div>
+      </div>
+    </div>`).join('');
+}
+function filterClients(v){renderClients(v);}
+
+function addExpense(){
+  const desc=document.getElementById('exp-desc').value;
+  const amt=document.getElementById('exp-amt').value;
+  if(!desc||!amt){alert('Заполните описание и сумму');return;}
+  alert(`✅ Расход добавлен:\n${desc}: -${amt} ₽`);
+  document.getElementById('exp-desc').value='';
+  document.getElementById('exp-amt').value='';
+}
+
+function togSvc(btn){
+  btn.classList.toggle('on'); btn.classList.toggle('off');
+}
+function saveSettings(){alert('✅ Настройки сохранены!\n\n🛶 Лодочка работает в штатном режиме');}
+function changePIN(){const p=prompt('Введите новый PIN (4 цифры):');if(p&&p.length===4&&/^\d+$/.test(p))alert('✅ PIN изменён!');}
+
+// Auto-start client
+document.getElementById('login-screen').style.display='none';
+document.getElementById('client-app').style.display='flex';
+</script>
+</body>
+</html>
